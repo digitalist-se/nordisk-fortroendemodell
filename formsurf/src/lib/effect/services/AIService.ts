@@ -1,0 +1,192 @@
+/**
+ * AI service for chat streaming.
+ *
+ * Dependencies:
+ * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
+ * - AIProviderConfig: Provider configuration (provider name)
+ * - ToolRegistry: Available tools for AI interactions
+ * - FileStorageService: For reading uploaded files (experimental_download)
+ *
+ * Configuration is read from environment variables:
+ * - AI_PROVIDER: "mistral" | "openai" (required)
+ *
+ * Each provider reads its own model config:
+ * - Mistral: MISTRAL_API_KEY, MISTRAL_MODEL_NAME
+ * - OpenAI: OPENAI_API_KEY, OPENAI_MODEL_NAME
+ *
+ * Configuration errors are handled at the provider layer boundary, not here.
+ * Tool filtering is delegated to ToolRegistry.
+ */
+import "server-only";
+
+import {
+  convertToModelMessages,
+  type Experimental_DownloadFunction,
+  smoothStream,
+  stepCountIs,
+  streamText,
+} from "ai";
+import { Effect, Runtime } from "effect";
+
+import { AIError } from "../errors";
+import { AIProvider, AIProviderLayer } from "./AIProvider";
+import { AIProviderConfig } from "./AIProviderConfig";
+
+import { FileStorageService } from "./FileStorageService";
+import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
+import type { StreamTextParams } from "./types";
+
+/**
+ * Force download files from filesystem instead of letting model fetch URLs.
+ * Required when the server is behind basic auth (model can't authenticate).
+ */
+const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
+
+// =============================================================================
+// AI Service
+// =============================================================================
+
+/**
+ * Service for AI chat streaming.
+ *
+ * Wraps Vercel AI SDK's streamText with typed error handling.
+ * Tools are automatically filtered based on form's aiConfiguration.
+ *
+ * Dependencies:
+ * - AIProvider: For the configured AI provider instance (Mistral or OpenAI)
+ * - AIProviderConfig: For provider configuration values
+ * - ToolRegistry: For available tools and filtering
+ * - FileStorageService: For reading uploaded files via readByUrl
+ *
+ * @example
+ * ```typescript
+ * const aiService = yield* AIService;
+ * const stream = yield* aiService.streamText({
+ *   messages,
+ *   systemPrompt,
+ *   aiConfig: form.aiConfiguration,
+ * });
+ * return stream.toDataStreamResponse();
+ * ```
+ */
+export class AIService extends Effect.Service<AIService>()("AIService", {
+  dependencies: [
+    AIProviderLayer,
+    ToolRegistryLayer,
+    FileStorageService.Default,
+  ],
+  effect: Effect.gen(function* () {
+    // Get dependencies from context
+    const provider = yield* AIProvider;
+    const config = yield* AIProviderConfig;
+    const registry = yield* ToolRegistry;
+
+    const fileStorage = yield* FileStorageService;
+
+    // Capture runtime for bridging Effect programs into AI SDK callbacks.
+    // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
+    // Effect so logging, spans, and error handling flow through OTel.
+    const rt = yield* Effect.runtime();
+
+    /**
+     * Create a download handler bound to a specific conversation.
+     * Enforces that file downloads are scoped to the current conversation.
+     * Delegates to FileStorageService.readByUrl for path resolution and I/O.
+     */
+    const createDownloadHandler = (
+      conversationId?: string,
+    ): Experimental_DownloadFunction => {
+      return (options) =>
+        Runtime.runPromise(rt)(
+          Effect.all(
+            options.map(({ url, isUrlSupportedByModel }) => {
+              // Internal upload URLs (e.g. http://localhost/uploads/…) are
+              // unreachable from the model provider — Mistral rejects non-https
+              // URLs outright. Always inline these so the model gets the bytes.
+              const mustInline =
+                FORCE_DOWNLOAD_FILES || fileStorage.isInternalUploadUrl(url);
+              return !isUrlSupportedByModel || mustInline
+                ? fileStorage.readByUrl(url, conversationId)
+                : Effect.succeed(null);
+            }),
+            { concurrency: "unbounded" },
+          ).pipe(
+            Effect.withSpan("ai.downloadFiles", {
+              attributes: { fileCount: options.length, conversationId },
+            }),
+          ),
+        );
+    };
+
+    return {
+      /**
+       * Stream a chat response with the configured AI model.
+       *
+       * Requires ValidatedMessages and ValidatedSystemPrompt — the caller must
+       * run guardrails validation and load validated conversation data first.
+       * Converts messages to model format internally.
+       *
+       * @param params - Chat streaming parameters (with validated types)
+       * @returns Effect that yields a stream result or fails with AIError
+       */
+      streamText: (params: StreamTextParams) =>
+        Effect.gen(function* () {
+          // Convert validated messages to AI SDK model format
+          const messages = yield* Effect.tryPromise({
+            try: () => convertToModelMessages(params.messages.messages),
+            catch: (cause) =>
+              new AIError({
+                cause,
+                message: "Failed to convert messages to model messages",
+                provider: config.providerName,
+              }),
+          });
+
+          const tools = registry.tools;
+          const conversationId = params.context?.conversationId as
+            | string
+            | undefined;
+
+          return yield* Effect.try({
+            try: () =>
+              streamText({
+                model: provider.languageModel,
+                system: params.systemPrompt.systemPrompt,
+                messages,
+                activeTools: params.aiConfig.tools,
+                experimental_transform: smoothStream({ chunking: "word" }),
+                experimental_download: createDownloadHandler(conversationId),
+                tools,
+                abortSignal: params.abortSignal,
+                experimental_context: params.context,
+                // TODO: revisit — hardcoded for now, may need per-form configuration
+                stopWhen: [stepCountIs(2)],
+                // Low temperature recommended for reliable tool calling
+                temperature: params.aiConfig.temperature ?? 0.1,
+                // Disable parallel tool calls for consistent sequential execution
+                providerOptions: {
+                  mistral: {
+                    parallelToolCalls: false,
+                    strictJsonSchema: true,
+                  },
+                },
+              }),
+            catch: (cause) =>
+              new AIError({
+                cause,
+                message:
+                  cause instanceof Error
+                    ? cause.message
+                    : "AI streaming failed",
+                provider: config.providerName,
+              }),
+          });
+        }).pipe(
+          Effect.tapError((error) => Effect.logError(error)),
+          Effect.withSpan("ai.streamText", {
+            attributes: { provider: config.providerName },
+          }),
+        ),
+    };
+  }),
+}) {}

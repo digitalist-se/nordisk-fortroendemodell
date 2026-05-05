@@ -1,0 +1,115 @@
+# Local development services for FormSurf
+#
+# Usage:
+#   docker compose up chroma      # Start ChromaDB server
+#   docker compose up valkey      # Start Valkey (Redis-compatible) for analysis storage
+#   docker compose up livekit     # Start LiveKit server
+#   docker compose up uploads     # Start nginx for file uploads (port 3001)
+#   docker compose up -d          # Start all services in background
+#   docker compose down           # Stop all services
+#   docker compose logs -f chroma # Follow ChromaDB logs
+#
+# OpenTelemetry:
+#   To export traces to Jaeger, set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+#   View traces at http://localhost:16686
+#
+# LiveKit (local dev):
+#   URL: ws://localhost:7880
+#   API Key: devkey
+#   API Secret: secret
+
+services:
+  # =============================================================================
+  # LiveKit - WebRTC SFU for voice/video
+  # =============================================================================
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"   # WebSocket signaling
+      - "7881:7881"   # WebRTC over TCP
+      - "7882:7882/udp"  # WebRTC over UDP (simplified for local dev)
+    environment:
+      # LOCAL DEV ONLY — these credentials are intended for `localhost` development
+      # against the `--dev` LiveKit server. Do NOT use them on any host that is
+      # reachable beyond the developer's machine. Production / staging keys belong
+      # in the deployment platform's secret store (e.g. Upsun env vars).
+      - "LIVEKIT_KEYS=devkey: secret"
+    restart: unless-stopped
+
+  # =============================================================================
+  # Valkey - Redis-compatible key-value store for analysis storage
+  # =============================================================================
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # =============================================================================
+  # Observability
+  # =============================================================================
+
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+    environment:
+      - LOG_LEVEL=debug
+
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # =============================================================================
+  # Tika - Document text extraction
+  # =============================================================================
+  tika:
+    image: apache/tika:latest
+    ports:
+      - "9998:9998"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9998/tika"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # =============================================================================
+  # Uploads - Static file server for chat attachments (mimics Upsun static routes)
+  # =============================================================================
+  uploads:
+    image: nginx:alpine
+    ports:
+      - "3001:80"
+    volumes:
+      - ./formsurf/uploads:/usr/share/nginx/html/uploads:ro
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+    driver: local
+  valkey_data:
+    driver: local

@@ -1,0 +1,361 @@
+{
+  "metadata": {
+    "title": "The Trust Model - Sweden's Data Portal",
+    "description": "Sweden's national data portal for finding, exploring, and using data from the public and private sector",
+    "titleTemplate": "Sweden's Data Portal"
+  },
+  "common": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "loading": "Loading…",
+    "yes": "Yes",
+    "no": "No",
+    "logoAriaLabel": "Dataportal logo, link to home page",
+    "errors": {
+      "ANALYSIS_ERROR": "Something went wrong while generating the analysis. Please try again.",
+      "VALIDATION_ERROR": "There was an issue validating your submission. Please check your inputs.",
+      "GUARDRAIL_ERROR": "Your submission could not be processed. Please review your inputs.",
+      "STORAGE_ERROR": "We could not save your results. Please try again.",
+      "NOT_FOUND_ERROR": "The requested resource was not found.",
+      "UNKNOWN_ERROR": "An unexpected error occurred. Please try again.",
+      "UPLOAD_FILE_REQUIRED": "A file is required.",
+      "UPLOAD_READ_FAILED": "Failed to read the file.",
+      "UPLOAD_DETECTION_FAILED": "Could not determine the file type.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "This file type is not accepted. Accepted: images, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "The file is too large. Maximum size is {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Invalid request.",
+      "UPLOAD_EXTRACTION_FAILED": "Failed to process the document. Please try a different file format.",
+      "UPLOAD_FAILED": "File upload failed. Please try again."
+    },
+    "pendingSuggestions": "Please accept or reject all AI suggestions before submitting."
+  },
+  "suggestion": {
+    "aiSuggests": "AI suggests:",
+    "accept": "Accept",
+    "acceptAriaLabel": "Accept suggestion",
+    "reject": "Reject",
+    "rejectAriaLabel": "Reject suggestion",
+    "reviewStarted": "Reviewing {count, plural, =1 {1 suggestion} other {# suggestions}}. Tab to navigate.",
+    "reviewComplete": "All suggestions reviewed.",
+    "reviewAriaLabel": "Press Enter to accept, Escape to reject.",
+    "suggestionsReady": "{count, plural, =1 {1 suggestion} other {# suggestions}} ready for review. Press Tab to start.",
+    "pendingSummary": "{count, plural, =1 {1 suggestion} other {# suggestions}} to review",
+    "tabToReview": "Press Tab to review changes"
+  },
+  "chat": {
+    "blockedMessage": "I'm sorry, but I can't respond to that message. Please try rephrasing your question, and I'll be happy to help you with your form.",
+    "blockedFieldMessage": "Some form field values contain content that cannot be processed. Please review and modify your entries before continuing.",
+    "title": "AI Assistant",
+    "closeLabel": "Close chat",
+    "description": "AI assistant to help you fill out the form",
+    "fabAriaLabel": "Open chat assistant",
+    "chainOfThought": {
+      "title": "Chain of Thought"
+    },
+    "context": {
+      "usageAriaLabel": "Model context usage"
+    },
+    "inlineCitation": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "voiceMode": {
+      "title": "Switch to voice mode",
+      "ariaLabel": "Voice mode"
+    },
+    "promptInput": {
+      "placeholder": "What would you like to know?",
+      "uploadFiles": "Upload files",
+      "addPhotosOrFiles": "Add photos or files",
+      "submit": "Submit",
+      "stop": "Stop"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "No files match the accepted types.",
+      "allFilesExceedSize": "All files exceed the maximum size.",
+      "tooManyFiles": "Too many files. Some were not added."
+    },
+    "sources": {
+      "usedSources": "Used {count, plural, =1 {1 source} other {# sources}}"
+    },
+    "reasoning": {
+      "thinking": "Thinking",
+      "thoughtForFewSeconds": "Thought for a few seconds",
+      "thoughtForSeconds": "Thought for {duration} seconds"
+    },
+    "tools": {
+      "editFields": "Edit Fields",
+      "highlightFields": "Highlight Fields",
+      "navigateForm": "Navigate Form",
+      "searchKnowledge": "Search Knowledge"
+    },
+    "tool": {
+      "statusPending": "Pending",
+      "statusRunning": "Running",
+      "statusAwaitingApproval": "Awaiting Approval",
+      "statusResponded": "Responded",
+      "statusCompleted": "Completed",
+      "statusError": "Error",
+      "statusDenied": "Denied",
+      "parameters": "Parameters",
+      "result": "Result",
+      "error": "Error"
+    },
+    "message": {
+      "previousBranch": "Previous branch",
+      "nextBranch": "Next branch",
+      "branchPosition": "{current} of {total}"
+    },
+    "attachments": {
+      "source": "Source",
+      "image": "Image",
+      "attachment": "Attachment",
+      "remove": "Remove",
+      "noAttachments": "No attachments"
+    },
+    "conversation": {
+      "noMessagesTitle": "No messages yet",
+      "noMessagesDescription": "Start a conversation to see messages here"
+    },
+    "aiDisclaimerText": "AI may make mistakes. Always check results.",
+    "aiModelAttribution": "AI model by French Mistral",
+    "suggestedTitle": "Suggested questions"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Analyzing your self-assessment",
+      "description": "This may take a minute. You'll be redirected when the analysis is ready.",
+      "statusLines": [
+        "Analyzing your answers…",
+        "Searching the knowledge base for relevant sources…",
+        "Matching your answers to guidance and references…",
+        "Checking risk indicators and transparency requirements…",
+        "Compiling the analysis report…"
+      ]
+    },
+    "notFound": {
+      "title": "Form not found"
+    },
+    "validation": {
+      "required": "This field is required",
+      "invalid": "Invalid value",
+      "invalidType": "Expected {expected}, received {received}",
+      "invalidString": "Invalid string format",
+      "invalidEnum": "Invalid option. Expected one of: {options}",
+      "invalidLiteral": "Expected {expected}",
+      "invalidUnion": "Invalid input",
+      "invalidIntersection": "Invalid input",
+      "unrecognizedKeys": "Unrecognized keys: {keys}",
+      "custom": "{message}",
+      "email": "Please enter a valid email address",
+      "url": "Please enter a valid URL",
+      "uuid": "Please enter a valid UUID",
+      "regex": "Invalid format",
+      "lengthMin": "Must be at least {min} characters",
+      "lengthMax": "Must be at most {max} characters",
+      "arrayMin": "Must have at least {min} items",
+      "arrayMax": "Must have at most {max} items",
+      "numberMin": "Must be at least {min}",
+      "numberMax": "Must be at most {max}",
+      "dateMin": "Date must be after {min}",
+      "dateMax": "Date must be before {max}",
+      "acceptTerms": "You must accept the terms and conditions"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Change language",
+    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Unknown}}"
+  },
+  "home": {
+    "badge": "BETA",
+    "title": "Nordic Trust Model for AI Systems",
+    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing services with AI ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
+    "howAiAssistantWorks": "How the AI Assistant Works",
+    "startSelfAssessment": "Start the Self-Assessment",
+    "developedBy": "The model is developed by",
+    "diggName": "Swedish Digg, the Agency for Digital Government",
+    "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
+    "dvvName": "Finnish DVV, the Digital and Population Data Services Agency",
+    "conjunctionAnd": "and",
+    "fundedBy": "* The beta version was developed as part of a project funded by the Nordic Council of Ministers.",
+    "about": "Privacy Policy and Cookies",
+    "cards": {
+      "competence": {
+        "title": "Is there sufficient AI competence?",
+        "description": "Assess the ability to develop, procure, and use AI services, and identify any competence gaps."
+      },
+      "ethics": {
+        "title": "Is AI used ethically and responsibly?",
+        "description": "Consider what is required for ethical and responsible AI and clarify roles and governance."
+      },
+      "transparency": {
+        "title": "Is there sufficient transparency about the AI system?",
+        "description": "Ensure sufficient transparency and access to relevant information about the AI system and the responsible organization."
+      }
+    },
+    "dialog": {
+      "title": "How the AI Assistant Works",
+      "description": "The self-assessment is supported by an AI assistant that explains concepts, provides guidance, and can suggest answers based on an uploaded system description.",
+      "tabAsk": "Ask Questions",
+      "tabHighlight": "Highlight Fields",
+      "tabFillIn": "Let AI Fill In",
+      "tabUpload": "Upload File",
+      "tabVoice": "Voice Mode",
+      "tabLanguage": "Change Language",
+      "ask": {
+        "title": "Ask Clarifying Questions",
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand complex concepts in the self-assessment."
+      },
+      "highlight": {
+        "title": "Highlight Fields",
+        "description": "Let the AI highlight relevant fields in the form to guide your attention. The AI can visually indicate which fields are related to your question or need your focus."
+      },
+      "fillIn": {
+        "title": "Let AI Fill In Fields",
+        "description": "Paste text describing your AI system and let the AI analyze the content to automatically fill in relevant form fields. You can review and adjust the suggestions before accepting them."
+      },
+      "upload": {
+        "title": "Upload File",
+        "description": "Upload a document describing your AI system (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
+      },
+      "voice": {
+        "title": "Voice Mode",
+        "description": "Use voice to interact with the AI assistant. The AI can understand and fill in form fields using voice commands."
+      },
+      "language": {
+        "title": "Change Language",
+        "description": "The self-assessment is available in several Nordic languages. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
+      }
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Back to home",
+    "metaTitle": "Privacy policy and cookies",
+    "metaDescription": "How FormSurf processes data, uses cookies, and works with third-party services.",
+    "title": "Privacy policy and cookies",
+    "intro": "This page explains what information is processed when you use the self-assessment and the AI assistant, which services are involved, and what cookies (if any) are used.",
+    "sections": {
+      "privacy": {
+        "title": "Privacy policy",
+        "body": "The service is designed to work without user accounts. You control what you type into the form and what you share with the AI assistant. Avoid entering sensitive personal data unless it is necessary for your assessment."
+      },
+      "terms": {
+        "title": "Terms of use",
+        "body": "By using this service, you agree to use it responsibly. The service is provided as a beta, and the AI assistant may make mistakes.",
+        "items": {
+          "acceptableUse": "Use the service lawfully and do not attempt to disrupt, overload, or misuse it.",
+          "noSensitiveData": "Do not enter sensitive personal data unless it is necessary for your self-assessment.",
+          "aiLimitations": "AI output is guidance only and is not legal advice. You are responsible for how you use the results.",
+          "betaAsIs": "The service is provided “as is”, may change over time, and may be rate-limited for abuse prevention."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Data we process",
+        "items": {
+          "formAnswers": "Form answers and free-text you enter during the self-assessment.",
+          "chatMessages": "Chat messages you send to the AI assistant (including tool interactions like field highlighting and suggestions).",
+          "uploads": "Files or images you upload to help the assistant answer questions or suggest form entries.",
+          "analytics": "Analytics events about how the form is used (for example, step changes and interactions).",
+          "feedback": "If you submit feedback via a feedback form, we process the information you include (such as comments and optional contact details).",
+          "technicalData": "Technical data needed to run and protect the service, such as IP address (used for rate limiting) and user-agent.",
+          "telemetry": "Operational logs and performance traces (OpenTelemetry). Traces are only exported if an OTLP exporter endpoint is configured."
+        }
+      },
+      "thirdParties": {
+        "title": "Third-party services",
+        "body": "Depending on configuration, the AI assistant and semantic search may use external providers. When you ask the assistant a question or upload content, the content you provide may be sent to these services to generate an answer.",
+        "items": {
+          "aiProvider": "AI provider: Mistral processes chat messages and relevant form context.",
+          "embeddings": "Embeddings provider: Mistral is used to create embeddings for knowledge-base search.",
+          "chroma": "Knowledge base: ChromaDB is used for retrieval of relevant documents (RAG).",
+          "livekit": "Voice mode: if enabled, LiveKit and ElevenLabs are used for real-time voice sessions.",
+          "rateLimitStore": "Abuse prevention: if enabled, Valkey is used to store rate-limiting counters keyed by IP address.",
+          "matomo": "Analytics: Matomo is used to collect usage statistics for form events (configuration may be cookie-based or cookieless)."
+        }
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "FormSurf does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
+      },
+      "retention": {
+        "title": "Retention",
+        "body": "Chat responses are streamed and the application does not store a persistent chat history in a database by default. Form submissions are validated server-side; during beta, submitted data may be logged for debugging depending on the deployment."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "END CALL",
+    "end": "END",
+    "toggleMicrophone": "Toggle microphone",
+    "toggleCamera": "Toggle camera",
+    "toggleScreenShare": "Toggle screen share",
+    "toggleTranscript": "Toggle transcript",
+    "status": {
+      "connecting": "Connecting…",
+      "disconnected": "Disconnected",
+      "idleDisconnected": "Disconnected due to inactivity",
+      "connectingToAgent": "Connecting to agent…",
+      "initializing": "Initializing…",
+      "listening": "Listening",
+      "thinking": "Thinking…",
+      "speaking": "Speaking",
+      "ready": "Ready"
+    }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Give us feedback"
+    },
+    "feedbackForm": {
+      "title": "Your feedback",
+      "description": "For continued development, we would appreciate your answers to the following questions",
+      "openButton": "Give us your feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "How would you rate the analysis?",
+        "ariaLabel": "Rate {value} out of 5 stars",
+        "valueLabel": "{value} of 5"
+      },
+      "registerQuestion": {
+        "label": "Do you think a register for public sector AI systems would be beneficial?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "guidance": {
+        "label": "Is the analysis sufficiently guiding?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "developMore": {
+        "label": "Do you think the analysis should be further developed?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "comment": {
+        "label": "Other views on the trust model",
+        "placeholder": "Write your feedback here...",
+        "privacyNote": "Please do not include any personal data in your feedback."
+      },
+      "submit": "Submit feedback",
+      "submitting": "Submitting...",
+      "success": {
+        "title": "Thank you!",
+        "body": "Your feedback has been submitted successfully."
+      },
+      "error": "Something went wrong. Please try again."
+    }
+  }
+}

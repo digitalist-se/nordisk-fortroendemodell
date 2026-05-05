@@ -1,0 +1,173 @@
+/**
+ * Next.js 16 Proxy - Rate limiting for AI endpoints.
+ *
+ * Protects API routes and server actions from abuse using IP-based rate limiting.
+ *
+ * Configuration:
+ * - NODE_ENV=test: Use in-memory store (for testing)
+ * - VALKEY_HOST set: Use Valkey (for production)
+ * - Neither: Rate limiting disabled (default for development)
+ */
+
+import { GlideClient } from "@valkey/valkey-glide";
+import { type NextRequest, NextResponse, userAgent } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import {
+  type RateLimiterAbstract,
+  RateLimiterMemory,
+  RateLimiterRes,
+  RateLimiterValkeyGlide,
+} from "rate-limiter-flexible";
+import { routing } from "./i18n/routing";
+
+// Rate limit config: 10 requests per 30 seconds
+const RATE_LIMIT_POINTS = 10;
+const RATE_LIMIT_DURATION = 30;
+
+// Initialize rate limiter based on configuration
+async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
+  // In-memory store for testing
+  if (process.env.NODE_ENV === "test") {
+    return new RateLimiterMemory({
+      points: RATE_LIMIT_POINTS,
+      duration: RATE_LIMIT_DURATION,
+    });
+  }
+
+  if (process.env.VALKEY_HOST) {
+    const valkeyAddress = {
+      host: process.env.VALKEY_HOST,
+      port: parseInt(process.env.VALKEY_PORT ?? "6379", 10),
+    };
+    const credentials =
+      process.env.VALKEY_USERNAME && process.env.VALKEY_PASSWORD
+        ? {
+            username: process.env.VALKEY_USERNAME,
+            password: process.env.VALKEY_PASSWORD,
+          }
+        : undefined;
+
+    const valkeyClient = await GlideClient.createClient({
+      addresses: [valkeyAddress],
+      credentials,
+    });
+
+    return new RateLimiterValkeyGlide({
+      storeClient: valkeyClient,
+      keyPrefix: "ai-forms-rl",
+      points: RATE_LIMIT_POINTS,
+      duration: RATE_LIMIT_DURATION,
+    });
+  }
+
+  console.warn("Rate limiting disabled");
+
+  // No rate limiting (development default)
+  return null;
+}
+
+const rateLimiter = await createRateLimiter();
+
+async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
+  // Get client identifier
+  const clientIp = request.headers.get("x-client-ip");
+
+  // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
+  if (!clientIp) return NextResponse.next();
+
+  // Reject requests without a browser-like User-Agent (returns 403 when
+  // the UA header is missing or does not parse as a known browser).
+  //
+  // This is a lightweight abuse-mitigation measure for environments
+  // without a full WAF or API authentication in front of these routes.
+  // Legitimate non-browser clients (curl, uptime probes, integration
+  // tests) must either set a browser-like User-Agent or be allow-listed
+  // upstream via the X-Api-Access-Token check performed earlier in the
+  // request lifecycle (see isTrustedRequest / proxy() below).
+  const ua = userAgent(request);
+  if (!ua.browser.name) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  // Skip rate limiting if not configured
+  if (!rateLimiter) {
+    return NextResponse.next();
+  }
+
+  try {
+    // Consume 1 point per request
+    const rateLimiterRes = await rateLimiter.consume(clientIp);
+
+    // Forward request with rate limit headers
+    const response = NextResponse.next();
+    response.headers.set("X-RateLimit-Limit", RATE_LIMIT_POINTS.toString());
+    response.headers.set(
+      "X-RateLimit-Remaining",
+      rateLimiterRes.remainingPoints.toString(),
+    );
+    response.headers.set(
+      "X-RateLimit-Reset",
+      (Date.now() + rateLimiterRes.msBeforeNext).toString(),
+    );
+
+    return response;
+  } catch (rateLimiterRes) {
+    if (!(rateLimiterRes instanceof RateLimiterRes)) {
+      throw rateLimiterRes;
+    }
+    const retryAfter = Math.ceil(rateLimiterRes.msBeforeNext / 1000);
+
+    return NextResponse.json(
+      { error: "Rate limit exceeded" },
+      {
+        status: 429,
+        headers: {
+          "X-RateLimit-Limit": "10",
+          "X-RateLimit-Remaining": "0",
+          "Retry-After": retryAfter.toString(),
+        },
+      },
+    );
+  }
+}
+
+const handleI18nRouting = createMiddleware(routing);
+
+function isTrustedRequest(request: NextRequest): boolean {
+  return (
+    !!process.env.API_ACCESS_TOKEN &&
+    request.headers.get("X-Api-Access-Token") === process.env.API_ACCESS_TOKEN
+  );
+}
+
+// Future hardening: when self-hosted on Upsun, the platform sets
+// `x-client-country` on inbound requests. We could allow-list expected
+// regions via that header and reject the rest before they reach the
+// downstream handlers. Self-hosted deployments outside Upsun would not
+// receive this header, so any check added here must remain optional.
+export default async function proxy(request: NextRequest) {
+  if (isTrustedRequest(request)) {
+    return NextResponse.next();
+  }
+  // Only rate limit:
+  // 1. API routes (/api/*)
+  // 2. Server actions (POST with Next-Action header)
+  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
+  const isServerAction =
+    request.method === "POST" && request.headers.has("next-action");
+
+  if (isApiRoute || isServerAction) {
+    return handleApiRequest(request);
+  }
+
+  return handleI18nRouting(request);
+}
+
+export const config = {
+  // Match routes where we need either:
+  // 1) rate limiting (API routes), or
+  // 2) i18n routing (pages).
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.well-known|.*\\.svg$).*)",
+  ],
+};

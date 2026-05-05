@@ -1,0 +1,252 @@
+"use client";
+
+/**
+ * ChatProvider - React context wrapping Vercel AI SDK's useChat().
+ *
+ * Provides chat state to children and handles AI tool call execution
+ * by routing to client tool executors via the clientRegistry.
+ */
+
+import { useChat } from "@ai-sdk/react";
+import {
+  type ChatRequestOptions,
+  DefaultChatTransport,
+  lastAssistantMessageIsCompleteWithToolCalls,
+} from "ai";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+} from "react";
+import { useFormContext } from "react-hook-form";
+
+import type { FieldState, FieldValue } from "@/hooks/types";
+import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
+
+/** Context value - useChat return type with curried sendMessage */
+type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
+  suggestions?: string[];
+  /** Conversation ID */
+  conversationId: string;
+};
+
+const ChatContext = createContext<ChatContextValue | null>(null);
+
+type ChatProviderProps = {
+  /** Form ID for context */
+  formId: string;
+  /** Current locale */
+  locale: string;
+  /** Children components */
+  children: ReactNode;
+  /** Suggestions to display in the chat widget */
+  suggestions?: string[];
+};
+
+// Static transport - sends only the last message (user message or assistant with tool-result)
+// Server stores full history, client only needs to send new messages
+const chatTransport = new DefaultChatTransport({
+  api: "/api/chat",
+  // Workaround for https://github.com/vercel/ai/issues/9256
+  fetch: async (url, init) => {
+    if (!init) return fetch(url);
+    if (init.headers instanceof Headers) {
+      init.headers.delete("user-agent");
+    } else if (Array.isArray(init.headers)) {
+      init.headers = init.headers.filter(
+        ([key]) => key.toLowerCase() !== "user-agent",
+      );
+    } else if (init.headers) {
+      delete init.headers["user-agent"];
+    }
+    return fetch(url, init);
+  },
+  prepareSendMessagesRequest: ({ id, messages, body, ...rest }) => {
+    const lastMessage = messages[messages.length - 1];
+    // Transform to server's expected format: id + single message, preserve other fields
+    return {
+      ...rest,
+      body: { ...body, id, message: lastMessage },
+    };
+  },
+});
+
+/**
+ * Provider that wraps useChat() and exposes chat functionality via context.
+ *
+ * Processes tool invocations from messages and routes them to client executors:
+ * - Client tools (editFields, highlightFields, navigateForm) are executed via clientRegistry
+ * - Server-only tools (searchKnowledge) are skipped - they execute server-side
+ */
+export function ChatProvider({
+  formId,
+  locale,
+  children,
+  suggestions,
+}: ChatProviderProps) {
+  const fieldHandlers = useFieldHandlers();
+  const { getValues } = useFormContext();
+
+  // Generate stable conversation ID for this chat session
+  const conversationId = useMemo(() => crypto.randomUUID(), []);
+
+  // Build field state for API request body
+  const getFieldState = useCallback((): Record<string, FieldState> => {
+    const metadata = fieldHandlers.getAllMetadata();
+    const formValues = getValues(undefined, { dirtyFields: true });
+    const fieldIds = fieldHandlers.getAllFieldIds();
+    const fieldState: Record<string, FieldState> = {};
+
+    for (const fieldId of fieldIds) {
+      const meta = metadata[fieldId];
+      fieldState[fieldId] = {
+        value: formValues[fieldId] as FieldValue,
+        isHighlighted: meta.isHighlighted,
+        editSuggestion: meta.editSuggestion,
+      };
+    }
+
+    return fieldState;
+  }, [fieldHandlers, getValues]);
+
+  const {
+    addToolOutput,
+    sendMessage,
+    regenerate,
+    resumeStream,
+    status,
+    ...chat
+  } = useChat<FormSurfUIMessage>({
+    id: conversationId,
+    transport: chatTransport,
+    async onToolCall({ toolCall }) {
+      // Skip dynamic tools
+      if (toolCall.dynamic) {
+        return;
+      }
+
+      const executor = getClientToolExecutor(toolCall.toolName);
+      if (!executor) {
+        return;
+      }
+
+      try {
+        // Get the executor from the registry and bind it with field handlers
+        const boundExecutor = executor({
+          getHandler: fieldHandlers.getHandler,
+          getAllFieldIds: fieldHandlers.getAllFieldIds,
+        });
+
+        // Execute and get the output
+        const output = boundExecutor(toolCall.input as never);
+
+        void addToolOutput({
+          tool: toolCall.toolName,
+          toolCallId: toolCall.toolCallId,
+          state: "output-available" as const,
+          output,
+        });
+      } catch (error) {
+        // Unexpected failure - tool couldn't execute at all
+        void addToolOutput({
+          tool: toolCall.toolName,
+          toolCallId: toolCall.toolCallId,
+          state: "output-error" as const,
+          errorText: String(error),
+        });
+      }
+    },
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+  });
+
+  // Wrap sendMessage to inject dynamic body fields
+  const sendMessageBound = useCallback(
+    (...args: Parameters<typeof sendMessage>) => {
+      // Block sending while a previous request is in flight
+      if (status !== "ready") {
+        return Promise.resolve(undefined);
+      }
+
+      const [message, options] = args;
+      const requestOptions: ChatRequestOptions = options ?? {};
+
+      // Inject dynamic fields via body (these get merged with the transport's request)
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+
+      return sendMessage(message, requestOptions);
+    },
+    [sendMessage, getFieldState, formId, locale, status],
+  );
+
+  // Wrap regenerate to inject dynamic body fields
+  const regenerateBound = useCallback(
+    (...args: Parameters<typeof regenerate>) => {
+      const [options] = args;
+      const requestOptions = options ?? {};
+
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+
+      return regenerate(requestOptions);
+    },
+    [regenerate, getFieldState, formId, locale],
+  );
+
+  // Wrap resumeStream to inject dynamic body fields
+  const resumeStreamBound = useCallback(
+    (...args: Parameters<typeof resumeStream>) => {
+      const [options] = args;
+      const requestOptions = options ?? {};
+
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+
+      return resumeStream(requestOptions);
+    },
+    [resumeStream, getFieldState, formId, locale],
+  );
+
+  const value: ChatContextValue = {
+    ...chat,
+    status,
+    addToolOutput,
+    sendMessage: sendMessageBound,
+    regenerate: regenerateBound,
+    resumeStream: resumeStreamBound,
+    suggestions,
+    conversationId,
+  };
+
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
+}
+
+/**
+ * Hook to access chat context.
+ * Must be used within a ChatProvider.
+ */
+export function useFormChat(): ChatContextValue {
+  const context = useContext(ChatContext);
+
+  if (!context) {
+    throw new Error("useFormChat must be used within a ChatProvider");
+  }
+
+  return context;
+}

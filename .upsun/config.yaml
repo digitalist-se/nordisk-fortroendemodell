@@ -1,0 +1,212 @@
+# Upsun Configuration for FormSurf
+#
+# Applications:
+# - frontend: Next.js application (formsurf/)
+# - chroma: ChromaDB vector database
+# - livekit-agent: Voice AI agent (livekit-service/)
+# Traces are exported to Google Cloud Trace (via GCP_CLIENT_EMAIL / GCP_PRIVATE_KEY).
+#
+# See docs/DEPLOYMENT.md for detailed deployment instructions.
+
+applications:
+  # =============================================================================
+  # Next.js Frontend Application
+  # =============================================================================
+  frontend:
+    type: "nodejs:24"
+    # Default for Node.js is HIGH_CPU. Mostly everything is static so we can probably get away with BALANCED (or even HIGH_MEMORY)
+    # since most of the resource usage will be memory (streaming).
+    container_profile: BALANCED
+    build:
+      flavor: none
+    source:
+      root: "formsurf"
+
+    hooks:
+      build: |
+        set -e
+
+        # Restore Next.js build cache from previous build
+        if [ -d "$PLATFORM_CACHE_DIR/next-build-cache" ]; then
+          mkdir -p .next/cache
+          rsync -a "$PLATFORM_CACHE_DIR/next-build-cache/" .next/cache/
+        fi
+
+        corepack pnpm install --frozen-lockfile
+        corepack pnpm biome check
+        corepack pnpm build
+
+        # Persist Next.js build cache for next build (skip runtime-only dirs)
+        if [ -d ".next/cache" ]; then
+          rsync -a --delete --exclude='images' --exclude='fetch-cache' .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
+        fi
+
+        # Move prerendered pages to backup (mounts overlay .next/server/app at runtime)
+        if [ -d ".next/server/app" ]; then
+          echo "Moving prerendered pages to backup..."
+          mv .next/server/app next-prerender-backup
+        fi
+
+        # Move cache to backup (mounts overlay .next/cache at runtime)
+        if [ -d ".next/cache" ]; then
+          echo "Moving cache to backup..."
+          mv .next/cache next-cache-backup
+        fi
+
+      deploy: |
+        # Restore prerendered pages from build backup to mount
+        if [ -d "next-prerender-backup" ]; then
+          echo "Restoring prerendered pages to mount..."
+          rsync -a next-prerender-backup/ .next/server/app/
+        fi
+
+        # Restore cache from build backup to mount
+        if [ -d "next-cache-backup" ]; then
+          echo "Restoring cache to mount..."
+          rsync -a next-cache-backup/ .next/cache/
+        fi
+
+        # Ingest knowledge files into ChromaDB
+        echo "Ingesting knowledge files into ChromaDB..."
+        corepack pnpm ingest || echo "Ingestion completed (may have warnings)"
+
+    web:
+      commands:
+        start: corepack pnpm start -p $PORT
+      locations:
+        "/_next/static":
+          root: ".next/static"
+          passthru: false
+          expires: 1y
+          allow: true
+          headers:
+            Cache-Control: "public, max-age=31536000, immutable"
+
+        "/uploads":
+          root: "uploads"
+          passthru: false
+          allow: true
+          expires: 1d
+          headers:
+            Cache-Control: "public, max-age=86400"
+
+        "/":
+          passthru: true
+
+    relationships:
+      chroma: "chroma:http"
+      valkey:
+
+    # Writable mounts for Next.js runtime caching (ISR, images) and uploads
+    mounts:
+      ".next/cache":
+        source: "storage"
+        source_path: "next-cache"
+      ".next/server/app":
+        source: "storage"
+        source_path: "next-prerender"
+      "uploads":
+        source: "storage"
+        source_path: "uploads"
+
+    # Cron jobs for maintenance
+    crons:
+      cleanup_uploads:
+        spec: "0 * * * *"  # Every hour
+        cmd: |
+          # Delete files older than 24 hours (1440 minutes)
+          find uploads -type f -mmin +1440 -delete 2>/dev/null || true
+          # Delete empty directories
+          find uploads -type d -empty -delete 2>/dev/null || true
+
+  chroma:
+    type: "python:3.12"
+    container_profile: HIGH_MEMORY
+    source:
+      root: "chroma"
+    dependencies:
+      python3:
+        uv: "*"
+
+    hooks:
+      build: |
+        uv init
+        uv add chromadb
+
+    web:
+      commands:
+        start: "uv run --no-sync chroma run --host 0.0.0.0 --port $PORT --path /app/.db"
+
+    mounts:
+      ".db":
+        source: "storage"
+        source_path: "db"
+      ".chroma":
+        source: "storage"
+        source_path: "chroma"
+
+    variables:
+      env:
+        uv_CACHE_DIR: "/tmp/uv-cache"
+        PYTHONPATH: "."
+        CHROMA_SEGMENT_CACHE_POLICY: "LRU"
+        CHROMA_MEMORY_LIMIT_BYTES: 1200000000  # ~1.2GB
+
+  # =============================================================================
+  # LiveKit Voice Agent (Worker)
+  # =============================================================================
+  livekit-agent:
+    type: "nodejs:24"
+    container_profile: HIGH_MEMORY
+    build:
+      flavor: none
+    source:
+      root: "livekit-service"
+
+    hooks:
+      build: |
+        set -e
+        corepack pnpm install --frozen-lockfile
+        corepack pnpm build
+        corepack pnpm download-files
+
+    # Worker process (no HTTP traffic)
+    workers:
+      agent:
+        commands:
+          start: corepack pnpm start
+
+    # Internal connection to frontend for API calls
+    relationships:
+      formsurf: "frontend:http"
+
+    # Environment variables set via `upsun variable:create`:
+    #   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
+    #   OPENAI_API_KEY, ELEVEN_API_KEY
+    variables:
+      env:
+        NODE_ENV: production
+        LOG_LEVEL: debug
+
+services:
+  # The name of the service container. Must be unique within a project.
+  valkey:
+    type: valkey:8.1
+
+
+
+
+# =============================================================================
+# Route Configuration
+# =============================================================================
+routes:
+  "https://{default}/":
+    type: upstream
+    upstream: "frontend:http"
+    cache:
+      enabled: true
+      cookies: ["*"]
+
+  "https://www.{default}/":
+    type: redirect
+    to: "https://{default}/"

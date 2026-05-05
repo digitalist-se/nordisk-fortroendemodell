@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@source "../node_modules/streamdown/dist/index.js";
+
+@theme inline {
+  --color-background: var(--white);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --nav-height: 5.75rem;
+
+  /* Brand palette */
+  --color-chat-background: var(--white);
+  --color-form-background: var(--digg-bg);
+
+  /* Needs to be replaced with brand palette */
+  --color-brown-100: var(--brown-100);
+  --color-brown-200: var(--brown-200);
+  --color-brown-400: var(--brown-400);
+  --color-brown-500: var(--brown-500);
+  --color-brown-600: var(--brown-600);
+  --color-brown-800: var(--brown-800);
+  --color-brown-900: var(--brown-900);
+  --color-digg-bg: var(--digg-bg);
+  --color-digg-green: var(--digg-green);
+  --color-digg-highlight: var(--digg-highlight);
+
+  --font-sans: var(--font-ubuntu);
+  --font-mono: var(--font-ubuntu);
+  /* DIGG TYPOGRAPHY SCALE (from design spec) */
+  /* Text-7: 14/20 */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  /* Text-6: 16/24 */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  /* Text-5: 18/27 */
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6875rem;
+  /* Text-4: 20/28 */
+  --text-md: 1.25rem;
+  --text-md--line-height: 1.75rem;
+  /* Text-3: 24/32 */
+  --text-lg: 1.5rem;
+  --text-lg--line-height: 2rem;
+  /* Text-2: 32/40 */
+  --text-xl: 2rem;
+  --text-xl--line-height: 2.5rem;
+  /* Text-1: 48/56 */
+  --text-2xl: 3rem;
+  --text-2xl--line-height: 3.5rem;
+  /* Text-0: 64/72 */
+  --text-3xl: 4rem;
+  --text-3xl--line-height: 4.5rem;
+
+  --color-digg-text: var(--digg-text);
+  --color-digg-background: var(--digg-background);
+
+  /* DIGG DESIGN SYSTEM COLORS */
+  /* Pink */
+  --color-digg-pink-100: var(--digg-pink-100);
+  --color-digg-pink-50: var(--digg-pink-50);
+  --color-digg-pink-25: var(--digg-pink-25);
+  --color-digg-pink-10: var(--digg-pink-10);
+  /* Green */
+  --color-digg-green-100: var(--digg-green-100);
+  --color-digg-green-50: var(--digg-green-50);
+  --color-digg-green-25: var(--digg-green-25);
+  --color-digg-green-10: var(--digg-green-10);
+  /* Orange */
+  --color-digg-orange-100: var(--digg-orange-100);
+  --color-digg-orange-50: var(--digg-orange-50);
+  --color-digg-orange-25: var(--digg-orange-25);
+  --color-digg-orange-10: var(--digg-orange-10);
+  /* Brown */
+  --color-digg-brown-100: var(--digg-brown-100);
+  --color-digg-brown-50: var(--digg-brown-50);
+  --color-digg-brown-25: var(--digg-brown-25);
+  --color-digg-brown-10: var(--digg-brown-10);
+  /* Black */
+  --color-digg-black-100: var(--digg-black-100);
+  --color-digg-black-50: var(--digg-black-50);
+  --color-digg-black-10: var(--digg-black-10);
+  --color-digg-white: var(--digg-white);
+  /* Interaction & Status */
+  --color-digg-green-hover: var(--digg-green-hover);
+  --color-digg-black-hover: var(--digg-black-hover);
+  --color-digg-error: var(--digg-error);
+}
+
+:root {
+  --radius: 0.625rem;
+  --white: oklch(1 0 0);
+  --background: oklch(1 0 0);
+  --foreground: var(--brown-600);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --chat-drawer-width: 400px;
+
+  /* Needs to be replaced with brand palette */
+  --brown-100: rgb(240 239 238);
+  --brown-200: rgb(226 223 223);
+  --brown-400: rgb(182 175 173);
+  --brown-600: rgb(110 97 90);
+  --brown-800: rgb(63 61 60);
+  --brown-900: rgb(43 42 41);
+  --digg-bg: oklch(0.9723 0.0077 27.23);
+  --digg-green: rgb(85, 105, 81);
+  --digg-highlight: rgb(214 217 211);
+  --digg-text: rgb(43, 42, 41);
+  --digg-background: #f3f3f3;
+
+  /* DIGG DESIGN SYSTEM COLORS */
+  /* Pink */
+  --digg-pink-100: #cd7a6e;
+  --digg-pink-50: #e3a79c;
+  --digg-pink-25: #ebc0b8;
+  --digg-pink-10: #f7e4e1;
+  /* Green */
+  --digg-green-100: #5a6751;
+  --digg-green-50: #acb3a8;
+  --digg-green-25: #d6d9d3;
+  --digg-green-10: #eff0ee;
+  /* Orange */
+  --digg-orange-100: #d59151;
+  --digg-orange-50: #e9be95;
+  --digg-orange-25: #f4e0ce;
+  --digg-orange-10: #fbf3eb;
+  /* Brown */
+  --digg-brown-100: #695f59;
+  --digg-brown-50: #968f8b;
+  --digg-brown-25: #b4afac;
+  --digg-brown-10: #f0efee;
+  /* Black */
+  --digg-black-100: #2b2a29;
+  --digg-black-50: #949494;
+  --digg-black-10: #e8e8e8;
+  --digg-white: #ffffff;
+  /* Interaction & Status */
+  --digg-green-hover: #657c54;
+  --digg-black-hover: #5a5856;
+  --digg-error: #cd7a6e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    /* Prevent layout shift when modal/dropdown/select opens
+       !important overrides Radix UI's scroll lock behavior */
+    /* biome-ignore lint: overwrite Radix */
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    /* Prevent Radix scroll lock from adding padding compensation */
+    /* biome-ignore lint: overwrite Radix */
+    padding-right: 0 !important;
+    /* biome-ignore lint: overwrite Radix */
+    margin-right: 0 !important;
+  }
+}
+
+/*
+ * Form layout responsive margin for chat drawer.
+ *
+ * Padding applies immediately when selectors match.
+ * Transitions are gated behind [data-settled], which is added
+ * after the first paint via double-rAF in RouteRoot — this
+ * prevents the padding from animating during client-side navigation.
+ */
+@media (min-width: 1024px) {
+  body:has([data-chat-route][data-settled]) > header,
+  [data-chat-route][data-settled] {
+    @apply motion-safe:transition-[padding-right] motion-safe:duration-300 motion-safe:ease-in-out;
+  }
+
+  body:has(aside[data-open="true"]):has([data-chat-route]) > header,
+  [data-chat-route]:has(aside[data-open="true"]) {
+    padding-right: calc(var(--chat-drawer-width) + 1rem);
+  }
+}
+
+@layer components {
+  [data-slot="message"] {
+    color: var(--primary);
+  }
+
+  [data-role="assistant"] {
+    --primary: var(--color-brown-800);
+  }
+
+  [data-role="user"] {
+    --primary: var(--color-white);
+
+    [data-slot="message"] {
+      @apply ml-auto justify-end rounded-lg bg-digg-green px-4 py-3;
+    }
+  }
+
+  [data-streamdown="link-safety-modal"] {
+    --primary: var(--color-digg-green);
+    color: var(--color-brown-800);
+  }
+}

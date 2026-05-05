@@ -1,0 +1,361 @@
+{
+  "metadata": {
+    "title": "Tillitsmodellen - Sveriges Dataportal",
+    "description": "Sveriges nasjonale dataportal for å finne, utforske og bruke data fra offentlig og privat sektor",
+    "titleTemplate": "Sveriges Dataportal"
+  },
+  "common": {
+    "submit": "Send inn",
+    "cancel": "Avbryt",
+    "save": "Lagre",
+    "delete": "Slett",
+    "edit": "Rediger",
+    "close": "Lukk",
+    "loading": "Laster…",
+    "yes": "Ja",
+    "no": "Nei",
+    "logoAriaLabel": "Dataportal-logo, lenke til startsiden",
+    "errors": {
+      "ANALYSIS_ERROR": "Noe gikk galt under genereringen av analysen. Vennligst prøv igjen.",
+      "VALIDATION_ERROR": "Det oppstod et problem med valideringen av innsendingen din. Vennligst sjekk opplysningene dine.",
+      "GUARDRAIL_ERROR": "Innsendingen din kunne ikke behandles. Vennligst gjennomgå opplysningene dine.",
+      "STORAGE_ERROR": "Vi kunne ikke lagre resultatene dine. Vennligst prøv igjen.",
+      "NOT_FOUND_ERROR": "Den forespurte ressursen ble ikke funnet.",
+      "UNKNOWN_ERROR": "En uventet feil oppstod. Vennligst prøv igjen.",
+      "UPLOAD_FILE_REQUIRED": "En fil er påkrevd.",
+      "UPLOAD_READ_FAILED": "Kunne ikke lese filen.",
+      "UPLOAD_DETECTION_FAILED": "Kunne ikke fastslå filtypen.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Denne filtypen er ikke godkjent. Godkjente: bilder, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Filen er for stor. Maksimal størrelse er {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ugyldig forespørsel.",
+      "UPLOAD_EXTRACTION_FAILED": "Kunne ikke behandle dokumentet. Vennligst prøv et annet filformat.",
+      "UPLOAD_FAILED": "Filopplasting mislyktes. Vennligst prøv igjen."
+    },
+    "pendingSuggestions": "Vennligst godta eller avvis alle AI-forslag før du sender inn."
+  },
+  "suggestion": {
+    "aiSuggests": "AI foreslår:",
+    "accept": "Godta",
+    "acceptAriaLabel": "Godta forslag",
+    "reject": "Avvis",
+    "rejectAriaLabel": "Avvis forslag",
+    "reviewStarted": "Gjennomgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for å navigere.",
+    "reviewComplete": "Alle forslag gjennomgått.",
+    "reviewAriaLabel": "Trykk Enter for å godta, Escape for å avvise.",
+    "suggestionsReady": "{count, plural, =1 {1 forslag} other {# forslag}} klare til gjennomgang. Trykk Tab for å starte.",
+    "pendingSummary": "{count, plural, =1 {1 forslag} other {# forslag}} å gjennomgå",
+    "tabToReview": "Trykk Tab for å gjennomgå endringer"
+  },
+  "chat": {
+    "blockedMessage": "Beklager, men jeg kan ikke svare på den meldingen. Prøv å omformulere spørsmålet ditt, så hjelper jeg deg gjerne med skjemaet ditt.",
+    "blockedFieldMessage": "Noen skjemafelt inneholder innhold som ikke kan behandles. Vennligst gjennomgå og endre oppføringene dine før du fortsetter.",
+    "title": "AI-assistent",
+    "closeLabel": "Lukk chat",
+    "description": "AI-assistent for å hjelpe deg med å fylle ut skjemaet",
+    "fabAriaLabel": "Åpne chat-assistenten",
+    "chainOfThought": {
+      "title": "Tankekjede"
+    },
+    "context": {
+      "usageAriaLabel": "Modellens kontekstbruk"
+    },
+    "inlineCitation": {
+      "previous": "Forrige",
+      "next": "Neste"
+    },
+    "voiceMode": {
+      "title": "Bytt til stemmemodus",
+      "ariaLabel": "Stemmemodus"
+    },
+    "promptInput": {
+      "placeholder": "Hva vil du vite?",
+      "uploadFiles": "Last opp filer",
+      "addPhotosOrFiles": "Legg til bilder eller filer",
+      "submit": "Send inn",
+      "stop": "Stopp"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Ingen filer samsvarer med de aksepterte typene.",
+      "allFilesExceedSize": "Alle filer overskrider maksimal størrelse.",
+      "tooManyFiles": "For mange filer. Noen ble ikke lagt til."
+    },
+    "sources": {
+      "usedSources": "Brukte {count, plural, =1 {1 kilde} other {# kilder}}"
+    },
+    "reasoning": {
+      "thinking": "Tenker",
+      "thoughtForFewSeconds": "Tenkte i noen sekunder",
+      "thoughtForSeconds": "Tenkte i {duration} sekunder"
+    },
+    "tools": {
+      "editFields": "Rediger felt",
+      "highlightFields": "Fremhev felt",
+      "navigateForm": "Skjemanavigering",
+      "searchKnowledge": "Kunnskapssøk"
+    },
+    "tool": {
+      "statusPending": "Venter",
+      "statusRunning": "Kjører",
+      "statusAwaitingApproval": "Venter på godkjenning",
+      "statusResponded": "Besvart",
+      "statusCompleted": "Fullført",
+      "statusError": "Feil",
+      "statusDenied": "Avvist",
+      "parameters": "Parametere",
+      "result": "Resultat",
+      "error": "Feil"
+    },
+    "message": {
+      "previousBranch": "Forrige gren",
+      "nextBranch": "Neste gren",
+      "branchPosition": "{current} av {total}"
+    },
+    "attachments": {
+      "source": "Kilde",
+      "image": "Bilde",
+      "attachment": "Vedlegg",
+      "remove": "Fjern",
+      "noAttachments": "Ingen vedlegg"
+    },
+    "conversation": {
+      "noMessagesTitle": "Ingen meldinger ennå",
+      "noMessagesDescription": "Start en samtale for å se meldinger her"
+    },
+    "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
+    "aiModelAttribution": "AI-modell fra franske Mistral",
+    "suggestedTitle": "Foreslåtte spørsmål"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Analyserer egenevalueringen",
+      "description": "Dette kan ta et minutt. Du blir sendt videre når analysen er klar.",
+      "statusLines": [
+        "Analyserer svarene dine…",
+        "Søker i kunnskapsbasen etter relevante kilder…",
+        "Matcher svarene dine mot veiledning og referanser…",
+        "Kontrollerer risikoindikatorer og krav til åpenhet…",
+        "Sammenstiller analyserapporten…"
+      ]
+    },
+    "validation": {
+      "required": "Dette feltet er påkrevd",
+      "invalid": "Ugyldig verdi",
+      "invalidType": "Forventet {expected}, mottok {received}",
+      "invalidString": "Ugyldig strengformat",
+      "invalidEnum": "Ugyldig valg. Forventet en av: {options}",
+      "invalidLiteral": "Forventet {expected}",
+      "invalidUnion": "Ugyldig input",
+      "invalidIntersection": "Ugyldig input",
+      "unrecognizedKeys": "Ukjente nøkler: {keys}",
+      "custom": "{message}",
+      "email": "Vennligst oppgi en gyldig e-postadresse",
+      "url": "Vennligst oppgi en gyldig URL",
+      "uuid": "Vennligst oppgi en gyldig UUID",
+      "regex": "Ugyldig format",
+      "lengthMin": "Må være minst {min} tegn",
+      "lengthMax": "Kan være maksimalt {max} tegn",
+      "arrayMin": "Må ha minst {min} elementer",
+      "arrayMax": "Kan ha maksimalt {max} elementer",
+      "numberMin": "Må være minst {min}",
+      "numberMax": "Kan være maksimalt {max}",
+      "dateMin": "Dato må være etter {min}",
+      "dateMax": "Dato må være før {max}",
+      "acceptTerms": "Du må godta vilkårene og betingelsene"
+    },
+    "notFound": {
+      "title": "Skjemaet ble ikke funnet"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Bytt språk",
+    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Ukjent}}"
+  },
+  "home": {
+    "badge": "BETA",
+    "title": "Nordisk tillitsmodell for AI-systemer",
+    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse.",
+    "howAiAssistantWorks": "Slik fungerer AI-assistenten",
+    "startSelfAssessment": "Start egenvurderingen",
+    "developedBy": "Modellen er utviklet av",
+    "diggName": "Svenske Digg, Myndigheten för digital förvaltning",
+    "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
+    "dvvName": "Finske DVV, Myndigheten for digitalisering og befolkningsdata",
+    "conjunctionAnd": "og",
+    "fundedBy": "* Betaversjonen ble utviklet som en del av et prosjekt finansiert av Nordisk ministerråd.",
+    "about": "Personvernerklæring og informasjonskapsler",
+    "cards": {
+      "competence": {
+        "title": "Er det tilstrekkelig AI-kompetanse?",
+        "description": "Vurder evnen til å utvikle, anskaffe og bruke AI-tjenester, og identifiser eventuelle kompetansehull."
+      },
+      "ethics": {
+        "title": "Brukes AI etisk og ansvarlig?",
+        "description": "Vurder hva som kreves for etisk og ansvarlig AI og klargjør roller og styring."
+      },
+      "transparency": {
+        "title": "Er det tilstrekkelig åpenhet om AI-systemet?",
+        "description": "Sikre tilstrekkelig åpenhet og tilgang til relevant informasjon om AI-systemet og ansvarlig organisasjon."
+      }
+    },
+    "dialog": {
+      "title": "Slik fungerer AI-assistenten",
+      "description": "Egenvurderingen støttes av en AI-assistent som forklarer begreper, gir veiledning og kan foreslå svar basert på en opplastet systembeskrivelse.",
+      "tabAsk": "Still spørsmål",
+      "tabHighlight": "Fremhev felt",
+      "tabFillIn": "La AI fylle ut",
+      "tabUpload": "Last opp fil",
+      "tabVoice": "Stemmemodus",
+      "tabLanguage": "Bytt språk",
+      "ask": {
+        "title": "Still avklarende spørsmål",
+        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå komplekse begreper i egenvurderingen."
+      },
+      "highlight": {
+        "title": "Fremhev felt",
+        "description": "La AI-en fremheve relevante felt i skjemaet for å veilede oppmerksomheten din. AI-en kan visuelt indikere hvilke felt som er relatert til spørsmålet ditt eller trenger ditt fokus."
+      },
+      "fillIn": {
+        "title": "La AI fylle ut felt",
+        "description": "Lim inn tekst som beskriver AI-systemet ditt, og la AI-en analysere innholdet for automatisk å fylle ut relevante skjemafelt. Du kan gjennomgå og justere forslagene før du godtar dem."
+      },
+      "upload": {
+        "title": "Last opp fil",
+        "description": "Last opp et dokument som beskriver AI-systemet ditt (PDF, Word eller tekstfil), og la AI-en trekke ut relevant informasjon for automatisk å fylle ut skjemafeltene."
+      },
+      "voice": {
+        "title": "Stemmemodus",
+        "description": "Bruk stemme til å samhandle med AI-assistenten. AI-en kan forstå og fylle ut skjemafelt ved hjelp av stemmekommandoer."
+      },
+      "language": {
+        "title": "Bytt språk",
+        "description": "Egenvurderingen er tilgjengelig på flere nordiske språk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
+      }
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Tilbake til startsiden",
+    "metaTitle": "Personvernerklæring og informasjonskapsler",
+    "metaDescription": "Hvordan FormSurf behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
+    "title": "Personvernerklæring og informasjonskapsler",
+    "intro": "Denne siden forklarer hvilken informasjon som behandles når du bruker egenvurderingen og AI-assistenten, hvilke tjenester som er involvert, og hvilke informasjonskapsler (hvis noen) som brukes.",
+    "sections": {
+      "privacy": {
+        "title": "Personvernerklæring",
+        "body": "Tjenesten er utformet for å fungere uten brukerkontoer. Du kontrollerer hva du skriver i skjemaet og hva du deler med AI-assistenten. Unngå å oppgi sensitive personopplysninger med mindre det er nødvendig for vurderingen din."
+      },
+      "terms": {
+        "title": "Brukervilkår",
+        "body": "Ved å bruke denne tjenesten godtar du å bruke den ansvarlig. Tjenesten leveres som en beta, og AI-assistenten kan gjøre feil.",
+        "items": {
+          "acceptableUse": "Bruk tjenesten lovlig og forsøk ikke å forstyrre, overbelaste eller misbruke den.",
+          "noSensitiveData": "Ikke oppgi sensitive personopplysninger med mindre det er nødvendig for egenvurderingen din.",
+          "aiLimitations": "AI-utdata er kun veiledning og er ikke juridisk rådgivning. Du er ansvarlig for hvordan du bruker resultatene.",
+          "betaAsIs": "Tjenesten leveres \"som den er\", kan endres over tid og kan bli hastighetsbegrenset for å forhindre misbruk."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Data vi behandler",
+        "items": {
+          "formAnswers": "Skjemasvar og fritekst du oppgir under egenvurderingen.",
+          "chatMessages": "Chat-meldinger du sender til AI-assistenten (inkludert verktøyinteraksjoner som feltfremheving og forslag).",
+          "uploads": "Filer eller bilder du laster opp for å hjelpe assistenten med å svare på spørsmål eller foreslå skjemaoppføringer.",
+          "analytics": "Analysedata om hvordan skjemaet brukes (for eksempel trinnendringer og interaksjoner).",
+          "feedback": "Hvis du sender inn tilbakemelding via et tilbakemeldingsskjema, behandler vi informasjonen du inkluderer (som kommentarer og valgfri kontaktinformasjon).",
+          "technicalData": "Tekniske data som er nødvendige for å drive og beskytte tjenesten, som IP-adresse (brukt for hastighetsbegrensning) og user-agent.",
+          "telemetry": "Driftslogger og ytelsessporinger (OpenTelemetry). Sporinger eksporteres kun hvis et OTLP-eksportørendepunkt er konfigurert."
+        }
+      },
+      "thirdParties": {
+        "title": "Tredjepartstjenester",
+        "body": "Avhengig av konfigurasjon kan AI-assistenten og semantisk søk bruke eksterne leverandører. Når du stiller assistenten et spørsmål eller laster opp innhold, kan innholdet du gir bli sendt til disse tjenestene for å generere et svar.",
+        "items": {
+          "aiProvider": "AI-leverandør: Mistral behandler chat-meldinger og relevant skjemakontekst.",
+          "embeddings": "Embeddings-leverandør: Mistral brukes til å opprette embeddings for kunnskapsbasesøk.",
+          "chroma": "Kunnskapsbase: ChromaDB brukes til å hente relevante dokumenter (RAG).",
+          "livekit": "Stemmemodus: hvis aktivert, brukes LiveKit og ElevenLabs for sanntids stemmesesjoner.",
+          "rateLimitStore": "Misbruksforebygging: hvis aktivert, brukes Valkey til å lagre hastighetsbegrensingsteller nøklet av IP-adresse.",
+          "matomo": "Analyse: Matomo brukes til å samle inn bruksstatistikk for skjemahendelser (konfigurasjon kan være informasjonskapselbasert eller informasjonskapselfri)."
+        }
+      },
+      "cookies": {
+        "title": "Informasjonskapsler",
+        "body": "FormSurf setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
+      },
+      "retention": {
+        "title": "Oppbevaring",
+        "body": "Chat-svar streames, og applikasjonen lagrer som standard ikke en vedvarende chat-historikk i en database. Skjemainnsendinger valideres på serversiden; under beta kan innsendte data logges for feilsøking avhengig av distribusjonen."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "AVSLUTT SAMTALE",
+    "end": "AVSLUTT",
+    "toggleMicrophone": "Skift mikrofon",
+    "toggleCamera": "Skift kamera",
+    "toggleScreenShare": "Skift skjermdeling",
+    "toggleTranscript": "Skift transkripsjon",
+    "status": {
+      "connecting": "Kobler til…",
+      "disconnected": "Frakoblet",
+      "idleDisconnected": "Frakoblet på grunn av inaktivitet",
+      "connectingToAgent": "Kobler til agent…",
+      "initializing": "Initialiserer…",
+      "listening": "Lytter",
+      "thinking": "Tenker…",
+      "speaking": "Snakker",
+      "ready": "Klar"
+    }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Gi oss tilbakemelding"
+    },
+    "feedbackForm": {
+      "title": "Din tilbakemelding",
+      "description": "For videre utvikling ser vi gjerne deres svar på følgende spørsmål",
+      "openButton": "Gi oss din tilbakemelding",
+      "stickyTab": "Tilbakemelding",
+      "rating": {
+        "label": "Hvordan vil du vurdere analysen?",
+        "ariaLabel": "Vurder {value} av 5 stjerner",
+        "valueLabel": "{value} av 5"
+      },
+      "registerQuestion": {
+        "label": "Mener dere at et register for offentlig sektors AI-systemer ville være bra?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "guidance": {
+        "label": "Er analysen tilstrekkelig veiledende?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "developMore": {
+        "label": "Mener dere at analysen bør utvikles mer?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "comment": {
+        "label": "Andre synspunkter på tillitsmodellen",
+        "placeholder": "Skriv din tilbakemelding her...",
+        "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
+      },
+      "submit": "Send tilbakemelding",
+      "submitting": "Sender...",
+      "success": {
+        "title": "Takk!",
+        "body": "Din tilbakemelding er sendt."
+      },
+      "error": "Noe gikk galt. Prøv igjen."
+    }
+  }
+}
